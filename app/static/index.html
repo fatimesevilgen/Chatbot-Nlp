@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kariyer Asistanı</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --sidebar: #0f172a;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-light: rgba(59, 130, 246, 0.15);
+  --user-bubble: #3b82f6;
+  --bot-bubble: #334155;
+  --text: #f8fafc;
+  --text-sub: #cbd5e1;
+  --text-muted: #64748b;
+  --border: #334155;
+  --tag-purple: rgba(168, 85, 247, 0.2);
+  --tag-purple-text: #e9d5ff;
+  --tag-green: rgba(34, 197, 94, 0.2);
+  --tag-green-text: #bbf7d0;
+  --tag-yellow: rgba(234, 179, 8, 0.2);
+  --tag-yellow-text: #fef08a;
+  --tag-blue: rgba(59, 130, 246, 0.2);
+  --tag-blue-text: #bfdbfe;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ─── Sidebar ─────────────────────────────────────── */
+.sidebar {
+  width: 280px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  gap: 24px;
+  flex-shrink: 0;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+}
+
+.logo h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+.logo span { font-size: 12px; color: var(--text-muted); }
+
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 0 8px;
+}
+
+.quick-list { display: flex; flex-direction: column; gap: 8px; }
+
+.quick-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-light);
+}
+
+.quick-btn i { width: 16px; height: 16px; color: var(--accent); }
+
+.stats-card {
+  margin-top: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-sub);
+  padding: 6px 0;
+}
+
+.stat-val { color: var(--text); font-weight: 600; }
+
+.btn-rebuild {
+  width: 100%;
+  margin-top: 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-rebuild:hover { background: var(--surface); color: var(--text); border-color: var(--accent); }
+
+/* ─── Main Chat ───────────────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-sm);
+}
+
+.topbar-info h2 { font-size: 16px; font-weight: 600; }
+.topbar-info p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.topbar-right { display: flex; gap: 16px; align-items: center; }
+
+.badge-online {
+  display: flex; align-items: center; gap: 6px;
+  color: #4ade80;
+  font-size: 13px; font-weight: 500;
+}
+
+.dot {
+  width: 8px; height: 8px; background: #4ade80;
+  border-radius: 50%;
+  animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.btn-reset {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all .2s;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-reset:hover { border-color: #f87171; color: #f87171; background: rgba(248, 113, 113, 0.1); }
+
+/* ─── Messages ────────────────────────────────────── */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  scroll-behavior: smooth;
+}
+
+.messages::-webkit-scrollbar { width: 6px; }
+.messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Welcome */
+.welcome {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; gap: 16px; text-align: center;
+}
+
+.welcome-icon {
+  width: 64px; height: 64px;
+  color: var(--accent);
+  background: var(--accent-light);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.welcome-icon i { width: 32px; height: 32px; }
+
+.welcome h2 { font-size: 24px; font-weight: 600; color: var(--text); }
+.welcome p { font-size: 15px; color: var(--text-muted); max-width: 420px; line-height: 1.6; }
+
+.welcome-chips {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  margin-top: 16px;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* Message rows */
+.msg-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  animation: fadeUp .3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(10px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.msg-row.user { flex-direction: row-reverse; }
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  color: white;
+}
+
+.avatar.bot { background: var(--accent); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+.avatar.user { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+.avatar i { width: 20px; height: 20px; }
+
+.msg-body { max-width: 75%; display: flex; flex-direction: column; gap: 8px; }
+.msg-row.user .msg-body { align-items: flex-end; }
+
+.bubble {
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  font-size: 14.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bubble.user {
+  background: var(--user-bubble);
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+
+.bubble.bot {
+  background: var(--bot-bubble);
+  color: var(--text);
+  border-top-left-radius: 4px;
+}
+
+.msg-time { font-size: 11px; color: var(--text-muted); padding: 0 4px; }
+
+/* Job cards */
+.job-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+
+.job-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  transition: border-color .2s;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.job-card:hover { border-color: var(--accent); }
+.job-card-header { display: flex; align-items: flex-start; gap: 12px; }
+.job-card-icon { color: var(--text-muted); }
+.job-card-icon i { width: 18px; height: 18px; }
+.job-card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag i { width: 12px; height: 12px; }
+
+.tag-purple { background: var(--tag-purple); color: var(--tag-purple-text); }
+.tag-green  { background: var(--tag-green);  color: var(--tag-green-text); }
+.tag-yellow { background: var(--tag-yellow); color: var(--tag-yellow-text); }
+.tag-blue   { background: var(--tag-blue);   color: var(--tag-blue-text); }
+
+.job-skills { font-size: 13px; color: var(--text-sub); display: flex; align-items: flex-start; gap: 8px;}
+.job-skills i { width: 16px; height: 16px; color: var(--text-muted); flex-shrink: 0; margin-top: 2px;}
+
+/* Typing indicator */
+.typing {
+  display: flex; gap: 6px; align-items: center;
+  padding: 14px 18px;
+  background: var(--bot-bubble);
+  border-radius: var(--radius);
+  border-top-left-radius: 4px;
+  width: fit-content;
+}
+
+.tdot {
+  width: 6px; height: 6px; background: var(--text-muted);
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.tdot:nth-child(1) { animation-delay: -0.32s; }
+.tdot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+/* ─── Input ───────────────────────────────────────── */
+.input-area {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 20px 32px;
+}
+
+.input-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-light);
+}
+
+#user-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 15px;
+  font-family: 'Inter', sans-serif;
+  resize: none;
+  min-height: 24px;
+  max-height: 150px;
+  line-height: 1.5;
+}
+
+#user-input::placeholder { color: var(--text-muted); }
+
+#send-btn {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all .2s;
+}
+
+#send-btn i { width: 18px; height: 18px; }
+#send-btn:hover { background: var(--accent-hover); }
+#send-btn:disabled { opacity:.5; cursor:not-allowed; }
+
+.input-hint { text-align:center; font-size:12px; color:var(--text-muted); margin-top:12px; }
+
+/* Toast */
+.toast {
+  position:fixed; bottom:32px; right:32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index:999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast i { width: 18px; height: 18px; }
+.toast.show  { transform:translateY(0); opacity:1; }
+.toast.ok    { border-left: 4px solid #4ade80; }
+.toast.ok i  { color: #4ade80; }
+.toast.err   { border-left: 4px solid #f87171; }
+.toast.err i { color: #f87171; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i data-lucide="briefcase"></i></div>
+    <div>
+      <h1>Kariyer Asistanı</h1>
+      <span>RAG · ChromaDB</span>
+    </div>
+  </div>
+
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 24px; margin-top: 12px;">
+    <div>
+        <p class="section-label" style="margin-bottom: 12px;">Hızlı Sorular</p>
+        <div class="quick-list">
+        <button class="quick-btn" onclick="sendQuick(this)">
+            <i data-lucide="terminal"></i>
+            Backend Geliştirici, 3 yıl deneyim
+        </button>
+        <button class="quick-btn" onclick="sendQuick(this)">
+            <i data-lucide="code-2"></i>
+            React ve TypeScript, junior
+        </button>
+        <button class="quick-btn" onclick="sendQuick(this)">
+            <i data-lucide="monitor-smartphone"></i>
+            Uzaktan veri bilimi ilanları
+        </button>
+        <button class="quick-btn" onclick="sendQuick(this)">
+            <i data-lucide="graduation-cap"></i>
+            Staj fırsatları
+        </button>
+        </div>
+    </div>
+  </div>
+
+  <div class="stats-card">
+    <p class="section-label" style="margin-bottom:12px">Sistem Durumu</p>
+    <div class="stat-row">
+        <span>İndexlenen İlan</span>
+        <span class="stat-val" id="stat-count">–</span>
+    </div>
+    <div class="stat-row">
+        <span>Aktif Oturum</span>
+        <span class="stat-val" id="stat-sess">–</span>
+    </div>
+    <button class="btn-rebuild" onclick="rebuildIndex()">
+        <i data-lucide="refresh-cw"></i> Index'i Yenile
+    </button>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-info">
+      <h2>İş Eşleştirici Chat</h2>
+      <p>Yetkinliklerinizi detaylandırın, size en uygun pozisyonları bulalım</p>
+    </div>
+    <div class="topbar-right">
+      <div class="badge-online"><div class="dot"></div>Çevrimiçi</div>
+      <button class="btn-reset" onclick="resetSession()">
+        <i data-lucide="trash-2"></i> Sıfırla
+      </button>
+    </div>
+  </header>
+
+  <div class="messages" id="messages">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">
+        <i data-lucide="bot"></i>
+      </div>
+      <h2>Nasıl yardımcı olabilirim?</h2>
+      <p>Yeteneklerinizi, beklediğiniz çalışma modelini ve tecrübenizi paylaşın. Sistemimiz size en uygun iş ilanlarını filtreleyip sunacaktır.</p>
+      <div class="welcome-chips">
+        <span class="chip" onclick="sendChip(this)">Backend Geliştirici</span>
+        <span class="chip" onclick="sendChip(this)">Frontend Developer</span>
+        <span class="chip" onclick="sendChip(this)">Veri Bilimi</span>
+        <span class="chip" onclick="sendChip(this)">Staj Pozisyonu</span>
+        <span class="chip" onclick="sendChip(this)">Remote İş</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-box">
+      <textarea
+        id="user-input"
+        placeholder="Örn: C# ve .NET Core biliyorum, hibrit çalışabileceğim mid-level pozisyonlar..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="resize(this)"
+      ></textarea>
+      <button id="send-btn" onclick="send()">
+        <i data-lucide="send"></i>
+      </button>
+    </div>
+    <p class="input-hint">Enter ile gönder · Shift+Enter ile yeni satır</p>
+  </div>
+</main>
+
+<div class="toast" id="toast">
+    <i data-lucide="info"></i>
+    <span id="toast-msg"></span>
+</div>
+
+<script>
+// Initialize Lucide icons
+lucide.createIcons();
+
+const SESSION = 'sess_' + Math.random().toString(36).slice(2, 9);
+let busy = false;
+
+function resize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 150) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function sendQuick(btn) {
+  document.getElementById('user-input').value = btn.innerText.trim();
+  send();
+}
+
+function sendChip(chip) {
+  document.getElementById('user-input').value = chip.innerText.trim() + ' pozisyonları göster';
+  send();
+}
+
+function now() {
+  return new Date().toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' });
+}
+
+function clearWelcome() {
+  const w = document.getElementById('welcome');
+  if (w) w.remove();
+}
+
+function appendMsg(role, text, jobs = []) {
+  clearWelcome();
+  const wrap = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+
+  const av = role === 'user'
+    ? '<div class="avatar user"><i data-lucide="user"></i></div>'
+    : '<div class="avatar bot"><i data-lucide="bot"></i></div>';
+
+  let jobHtml = '';
+  if (jobs.length) {
+    jobHtml = '<div class="job-cards">';
+    jobs.forEach(j => {
+      const skillsText = j.skills || 'Belirtilmemiş';
+      jobHtml += `
+        <div class="job-card">
+          <div class="job-card-header">
+            <div class="job-card-icon"><i data-lucide="bookmark"></i></div>
+            <div class="job-card-title">${j.title}</div>
+          </div>
+          <div class="tags">
+            <span class="tag tag-green"><i data-lucide="bar-chart"></i> ${j.experience_level}</span>
+            <span class="tag tag-blue"><i data-lucide="clock"></i> ${j.job_type}</span>
+            <span class="tag tag-purple"><i data-lucide="map-pin"></i> ${j.work_type}</span>
+            <span class="tag tag-yellow"><i data-lucide="banknote"></i> ${j.salary}</span>
+          </div>
+          <div class="job-skills">
+            <i data-lucide="wrench"></i>
+            <span>${skillsText}</span>
+          </div>
+        </div>`;
+    });
+    jobHtml += '</div>';
+  }
+
+  row.innerHTML = `
+    ${av}
+    <div class="msg-body">
+      <div class="bubble ${role}">${text}</div>
+      ${jobHtml}
+      <span class="msg-time">${now()}</span>
+    </div>`;
+
+  wrap.appendChild(row);
+  lucide.createIcons({ root: row });
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  clearWelcome();
+  const wrap = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'typing';
+  row.innerHTML = `
+    <div class="avatar bot"><i data-lucide="bot"></i></div>
+    <div class="msg-body">
+      <div class="typing">
+        <div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>
+      </div>
+    </div>`;
+  wrap.appendChild(row);
+  lucide.createIcons({ root: row });
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function send() {
+  const input = document.getElementById('user-input');
+  const msg = input.value.trim();
+  if (!msg || busy) return;
+
+  busy = true;
+  document.getElementById('send-btn').disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  appendMsg('user', msg);
+  showTyping();
+
+  try {
+    const res = await fetch('/api/v1/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session_id: SESSION, message: msg, n_results: 5 })
+    });
+    if (!res.ok) throw new Error('Sunucu hatası: ' + res.status);
+    const data = await res.json();
+    removeTyping();
+    appendMsg('bot', data.response, data.retrieved_jobs);
+  } catch (err) {
+    removeTyping();
+    appendMsg('bot', 'Bir hata oluştu: ' + err.message);
+    toast('Hata oluştu!', 'err', 'alert-circle');
+  } finally {
+    busy = false;
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+async function resetSession() {
+  await fetch(`/api/v1/sessions/${SESSION}/reset`, { method: 'POST' });
+  const wrap = document.getElementById('messages');
+  wrap.innerHTML = `
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">
+        <i data-lucide="bot"></i>
+      </div>
+      <h2>Nasıl yardımcı olabilirim?</h2>
+      <p>Yeteneklerinizi, beklediğiniz çalışma modelini ve tecrübenizi paylaşın. Sistemimiz size en uygun iş ilanlarını filtreleyip sunacaktır.</p>
+      <div class="welcome-chips">
+        <span class="chip" onclick="sendChip(this)">Backend Geliştirici</span>
+        <span class="chip" onclick="sendChip(this)">Frontend Developer</span>
+        <span class="chip" onclick="sendChip(this)">Veri Bilimi</span>
+        <span class="chip" onclick="sendChip(this)">Staj Pozisyonu</span>
+        <span class="chip" onclick="sendChip(this)">Remote İş</span>
+      </div>
+    </div>`;
+  lucide.createIcons({ root: wrap });
+  toast('Sohbet sıfırlandı', 'ok', 'check-circle');
+}
+
+async function rebuildIndex() {
+  toast('Index yenileniyor...', '', 'refresh-cw');
+  try {
+    const res = await fetch('/api/v1/index/rebuild', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ force: true })
+    });
+    const data = await res.json();
+    document.getElementById('stat-count').textContent = data.count;
+    toast(`${data.count} ilan indexlendi`, 'ok', 'check-circle');
+  } catch { toast('Index yenilenemedi!', 'err', 'alert-circle'); }
+}
+
+async function fetchStatus() {
+  try {
+    const res = await fetch('/api/v1/status');
+    const d = await res.json();
+    document.getElementById('stat-count').textContent = d.indexed_jobs;
+    document.getElementById('stat-sess').textContent = d.active_sessions;
+  } catch {}
+}
+
+function toast(msg, type, iconName = 'info') {
+  const t = document.getElementById('toast');
+  const icon = t.querySelector('i');
+  icon.setAttribute('data-lucide', iconName);
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  lucide.createIcons({ root: t });
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+fetchStatus();
+setInterval(fetchStatus, 30000);
+</script>
+</body>
+</html>

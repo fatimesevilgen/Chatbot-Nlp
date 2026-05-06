@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İş Eşleştirici - RAG Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1e;
+            --bg-secondary: #111827;
+            --bg-card: #1a2236;
+            --bg-input: #1e2d45;
+            --accent: #6c63ff;
+            --accent-hover: #8b85ff;
+            --accent-glow: rgba(108, 99, 255, 0.3);
+            --text-primary: #f0f4ff;
+            --text-secondary: #8892a4;
+            --text-muted: #4a5568;
+            --border: #2d3748;
+            --user-bubble: linear-gradient(135deg, #6c63ff, #8b5cf6);
+            --bot-bubble: #1a2236;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --tag-bg: rgba(108, 99, 255, 0.15);
+            --tag-border: rgba(108, 99, 255, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(108, 99, 255, 0.05) 0%, transparent 50%),
+                              radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            gap: 24px;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+        }
+
+        .sidebar-logo .logo-icon {
+            width: 40px; height: 40px;
+            background: var(--user-bubble);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .sidebar-logo h1 {
+            font-size: 16px; font-weight: 700;
+            background: linear-gradient(135deg, #f0f4ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-logo span {
+            font-size: 11px; color: var(--text-secondary);
+            display: block;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--text-muted); font-weight: 600;
+            padding: 0 12px;
+        }
+
+        .quick-prompts {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+
+        .quick-prompt-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .quick-prompt-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: var(--bg-input);
+        }
+
+        .sidebar-stats {
+            margin-top: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stat-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 0; font-size: 13px; color: var(--text-secondary);
+        }
+
+        .stat-value {
+            color: var(--accent); font-weight: 600;
+        }
+
+        .btn-rebuild {
+            width: 100%;
+            background: linear-gradient(135deg, #6c63ff22, #8b5cf622);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+            margin-top: 12px;
+        }
+
+        .btn-rebuild:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* --- Main Chat Area --- */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .chat-header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-left h2 {
+            font-size: 16px; font-weight: 600;
+        }
+
+        .chat-header-left p {
+            font-size: 12px; color: var(--text-secondary); margin-top: 2px;
+        }
+
+        .status-badge {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 12px; color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 4px 10px; border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 6px; height: 6px;
+            background: var(--success); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        /* --- Messages --- */
+        .messages-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .messages-wrapper::-webkit-scrollbar { width: 4px; }
+        .messages-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .messages-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .welcome-screen {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100%; gap: 16px; text-align: center;
+        }
+
+        .welcome-icon {
+            font-size: 64px;
+            filter: drop-shadow(0 0 20px var(--accent-glow));
+        }
+
+        .welcome-screen h2 {
+            font-size: 24px; font-weight: 700;
+            background: linear-gradient(135deg, #f0f4ff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-screen p {
+            font-size: 15px; color: var(--text-secondary); max-width: 420px; line-height: 1.6;
+        }
+
+        .message-row {
+            display: flex; gap: 12px; align-items: flex-start;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-row.user { flex-direction: row-reverse; }
+
+        .avatar {
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; flex-shrink: 0;
+        }
+
+        .avatar.bot {
+            background: var(--user-bubble);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .avatar.user {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .message-content { max-width: 70%; display: flex; flex-direction: column; gap: 8px; }
+        .message-row.user .message-content { align-items: flex-end; }
+
+        .bubble {
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .bubble.user {
+            background: var(--user-bubble);
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble.bot {
+            background: var(--bot-bubble);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .message-time {
+            font-size: 11px; color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        /* Job cards inside bot messages */
+        .job-cards {
+            display: flex; flex-direction: column; gap: 10px; margin-top: 4px;
+        }
+
+        .job-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+        .job-card:hover { border-color: var(--accent); }
+
+        .job-card-title {
+            font-weight: 600; font-size: 14px; color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .job-tags {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
+        }
+
+        .job-tag {
+            background: var(--tag-bg); border: 1px solid var(--tag-border);
+            color: var(--accent-hover); padding: 2px 8px; border-radius: 20px;
+            font-size: 11px; font-weight: 500;
+        }
+
+        .job-tag.green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.4); color: #10b981; }
+        .job-tag.yellow { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.4); color: #f59e0b; }
+
+        .job-skills {
+            color: var(--text-secondary); font-size: 12px;
+        }
+
+        /* --- Typing indicator --- */
+        .typing-indicator {
+            display: flex; gap: 4px; align-items: center; padding: 14px 18px;
+            background: var(--bot-bubble); border: 1px solid var(--border);
+            border-radius: 16px; border-bottom-left-radius: 4px;
+            width: fit-content;
+        }
+
+        .typing-dot {
+            width: 7px; height: 7px; background: var(--text-muted);
+            border-radius: 50%; animation: typingBounce 1.2s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* --- Input Area --- */
+        .input-area {
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            padding: 20px 28px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        #user-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            resize: none;
+            min-height: 24px;
+            max-height: 140px;
+            line-height: 1.5;
+        }
+
+        #user-input::placeholder { color: var(--text-muted); }
+
+        #send-btn {
+            width: 40px; height: 40px;
+            background: var(--accent);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            font-size: 18px;
+        }
+
+        #send-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+        #send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .input-hint {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--text-primary); padding: 12px 20px;
+            border-radius: 12px; font-size: 13px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            transform: translateY(80px); opacity: 0;
+            transition: all 0.3s ease; z-index: 999;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--error); }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🎯</div>
+            <div>
+                <h1>İş Eşleştirici</h1>
+                <span>RAG Kariyer Asistanı</span>
+            </div>
+        </div>
+
+        <div>
+            <p class="sidebar-section-title">Hızlı Başlangıç</p>
+            <div class="quick-prompts">
+                <button class="quick-prompt-btn" onclick="sendQuick(this)">Python ve FastAPI bilen, 3 yıl deneyimli backend geliştirici arıyorum.</button>
+                <button class="quick-prompt-btn" onclick="sendQuick(this)">React ve TypeScript biliyorum, junior pozisyonlar neler var?</button>
+                <button class="quick-prompt-btn" onclick="sendQuick(this)">Uzaktan çalışabileceğim veri bilimi pozisyonları var mı?</button>
+                <button class="quick-prompt-btn" onclick="sendQuick(this)">Staj pozisyonları ve junior ilanları göster.</button>
+            </div>
+        </div>
+
+        <div class="sidebar-stats">
+            <p class="sidebar-section-title" style="margin-bottom: 12px;">Sistem Durumu</p>
+            <div class="stat-item">
+                <span>İndexlenen İlanlar</span>
+                <span class="stat-value" id="stat-count">-</span>
+            </div>
+            <div class="stat-item">
+                <span>Aktif Oturumlar</span>
+                <span class="stat-value" id="stat-sessions">-</span>
+            </div>
+            <button class="btn-rebuild" onclick="rebuildIndex()">🔄 İndex'i Yenile</button>
+        </div>
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="chat-container">
+        <header class="chat-header">
+            <div class="chat-header-left">
+                <h2>Kariyer Asistanı</h2>
+                <p>Yetkinliklerinize göre en uygun iş ilanlarını buluyor</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="status-badge" id="status-badge">
+                    <div class="status-dot"></div>
+                    <span>Çevrimiçi</span>
+                </div>
+                <button class="btn-reset" onclick="resetSession()">🗑 Sıfırla</button>
+            </div>
+        </header>
+
+        <div class="messages-wrapper" id="messages">
+            <div class="welcome-screen" id="welcome">
+                <div class="welcome-icon">🎯</div>
+                <h2>İş Eşleştirici'ye Hoş Geldiniz</h2>
+                <p>Yetkinliklerinizi, deneyim seviyenizi ve tercihlerinizi anlatın. Veritabanındaki en uygun iş ilanlarını bulalım.</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea
+                    id="user-input"
+                    placeholder="Yetkinliklerinizi, deneyim seviyenizi ve tercihlerinizi yazın..."
+                    rows="1"
+                    onkeydown="handleKeyDown(event)"
+                    oninput="autoResize(this)"
+                ></textarea>
+                <button id="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+            <p class="input-hint">Enter ile gönder • Shift+Enter ile yeni satır</p>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const SESSION_ID = 'session_' + Math.random().toString(36).substr(2, 9);
+        let isLoading = false;
+
+        // Auto-resize textarea
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendQuick(btn) {
+            document.getElementById('user-input').value = btn.textContent;
+            sendMessage();
+        }
+
+        function getTime() {
+            return new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function appendMessage(role, content, jobs = []) {
+            const welcome = document.getElementById('welcome');
+            if (welcome) welcome.remove();
+
+            const container = document.getElementById('messages');
+            const row = document.createElement('div');
+            row.className = `message-row ${role}`;
+
+            const avatar = role === 'user' ? '👤' : '🤖';
+            const avatarClass = role === 'user' ? 'user' : 'bot';
+            const bubbleClass = role === 'user' ? 'user' : 'bot';
+
+            let jobCardsHTML = '';
+            if (jobs && jobs.length > 0) {
+                jobCardsHTML = '<div class="job-cards">';
+                jobs.forEach(job => {
+                    const skills = job.skills ? job.skills.split(',').slice(0, 5).map(s => `<span class="job-tag">${s.trim()}</span>`).join('') : '';
+                    jobCardsHTML += `
+                        <div class="job-card">
+                            <div class="job-card-title">📌 ${job.title || 'İlan'}</div>
+                            <div class="job-tags">
+                                <span class="job-tag green">${job.experience_level || ''}</span>
+                                <span class="job-tag yellow">${job.job_type || ''}</span>
+                                <span class="job-tag">${job.work_type || ''}</span>
+                                <span class="job-tag">${job.salary || 'Maaş bilgisi yok'}</span>
+                            </div>
+                            <div class="job-skills">🛠 ${job.skills || 'Beceri belirtilmemiş'}</div>
+                        </div>`;
+                });
+                jobCardsHTML += '</div>';
+            }
+
+            row.innerHTML = `
+                <div class="avatar ${avatarClass}">${avatar}</div>
+                <div class="message-content">
+                    <div class="bubble ${bubbleClass}">${content}</div>
+                    ${jobCardsHTML}
+                    <span class="message-time">${getTime()}</span>
+                </div>`;
+
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTyping() {
+            const container = document.getElementById('messages');
+            const typingRow = document.createElement('div');
+            typingRow.className = 'message-row bot';
+            typingRow.id = 'typing-indicator';
+            typingRow.innerHTML = `
+                <div class="avatar bot">🤖</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>`;
+            container.appendChild(typingRow);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTyping() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            if (!message || isLoading) return;
+
+            isLoading = true;
+            document.getElementById('send-btn').disabled = true;
+            input.value = '';
+            input.style.height = 'auto';
+
+            appendMessage('user', message);
+            showTyping();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: SESSION_ID, message, n_results: 5 })
+                });
+
+                if (!response.ok) throw new Error('Sunucu hatası');
+
+                const data = await response.json();
+                removeTyping();
+                appendMessage('bot', data.response, data.retrieved_jobs);
+
+            } catch (err) {
+                removeTyping();
+                appendMessage('bot', '❌ Bir hata oluştu: ' + err.message);
+                showToast('Hata oluştu!', 'error');
+            } finally {
+                isLoading = false;
+                document.getElementById('send-btn').disabled = false;
+            }
+        }
+
+        async function resetSession() {
+            await fetch(`/reset/${SESSION_ID}`, { method: 'POST' });
+            document.getElementById('messages').innerHTML = `
+                <div class="welcome-screen" id="welcome">
+                    <div class="welcome-icon">🎯</div>
+                    <h2>İş Eşleştirici'ye Hoş Geldiniz</h2>
+                    <p>Yetkinliklerinizi, deneyim seviyenizi ve tercihlerinizi anlatın. Veritabanındaki en uygun iş ilanlarını bulalım.</p>
+                </div>`;
+            showToast('✅ Sohbet sıfırlandı', 'success');
+        }
+
+        async function rebuildIndex() {
+            showToast('🔄 Index yenileniyor...', '');
+            try {
+                const res = await fetch('/rebuild-index', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ force: true })
+                });
+                const data = await res.json();
+                document.getElementById('stat-count').textContent = data.count;
+                showToast(`✅ ${data.count} ilan indexlendi`, 'success');
+            } catch {
+                showToast('❌ Index yenilenirken hata oluştu', 'error');
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/status');
+                const data = await res.json();
+                document.getElementById('stat-count').textContent = data.indexed_jobs;
+                document.getElementById('stat-sessions').textContent = data.active_sessions;
+            } catch { }
+        }
+
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        // Init
+        fetchStatus();
+        setInterval(fetchStatus, 30000);
+    </script>
+</body>
+</html>
